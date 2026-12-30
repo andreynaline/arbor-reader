@@ -1,0 +1,521 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f4f1e8;
+  --surface: #fcfaf4;
+  --surface-subtle: rgba(58, 66, 40, 0.045);
+  --surface-hover: rgba(58, 66, 40, 0.082);
+  --border: rgba(58, 66, 40, 0.11);
+  --border-strong: rgba(58, 66, 40, 0.2);
+  --card-shadow: 0 1px 2px rgba(42, 46, 30, 0.04), 0 8px 24px rgba(42, 46, 30, 0.032);
+  --text: #1f2218;
+  --text-muted: #5d6151;
+  --accent: #4a5d31;
+  --accent-hover: #3b4c26;
+  --accent-fg: #fcfaf4;
+  --accent-soft: rgba(74, 93, 49, 0.1);
+  --olive-leaf: #5e733e;
+  --olive-leaf-soft: #97a879;
+  --olive-twig: #5c4b36;
+  --olive-fruit: #b68934;
+  --olive-fruit-soft: rgba(182, 137, 52, 0.14);
+  --modal-bg: #fcfaf4;
+  --clock-num: #1f2218;
+  --success: #3e6b36;
+  --success-soft: rgba(62, 107, 54, 0.11);
+  --warning: #9c6e22;
+  --warning-soft: rgba(156, 110, 34, 0.12);
+  --danger: #9a382c;
+  --danger-soft: rgba(154, 56, 44, 0.1);
+  --paper-light-bg: #eee9dd;
+  --paper-sepia-bg: #e7dfd0;
+  --paper-dark-bg: #0f110d;
+  --grove-wash: radial-gradient(90% 420px at 50% -120px, rgba(138, 155, 98, 0.18) 0%, rgba(196, 180, 128, 0.08) 45%, transparent 78%);
+}
+
+html[data-theme="dark"] {
+  --bg: #121410;
+  --surface: #1b1e18;
+  --surface-subtle: rgba(215, 224, 198, 0.055);
+  --surface-hover: rgba(215, 224, 198, 0.095);
+  --border: rgba(215, 224, 198, 0.1);
+  --border-strong: rgba(215, 224, 198, 0.18);
+  --card-shadow: 0 1px 0 rgba(235, 240, 224, 0.045) inset, 0 14px 32px rgba(0, 0, 0, 0.42);
+  --text: #eef0e6;
+  --text-muted: #a1a892;
+  --accent: #a4b883;
+  --accent-hover: #b8ca99;
+  --accent-fg: #141810;
+  --accent-soft: rgba(164, 184, 131, 0.15);
+  --olive-leaf: #8fa66d;
+  --olive-leaf-soft: #66784e;
+  --olive-twig: #8e7c64;
+  --olive-fruit: #d4b26a;
+  --olive-fruit-soft: rgba(212, 178, 106, 0.16);
+  --modal-bg: #1b1e18;
+  --clock-num: #eef0e6;
+  --success: #9bc47f;
+  --success-soft: rgba(155, 196, 127, 0.14);
+  --warning: #d8b26a;
+  --warning-soft: rgba(216, 178, 106, 0.14);
+  --danger: #e48d80;
+  --danger-soft: rgba(228, 141, 128, 0.14);
+  --grove-wash: radial-gradient(85% 380px at 50% -110px, rgba(132, 152, 98, 0.16) 0%, rgba(168, 154, 104, 0.05) 48%, transparent 80%);
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image: var(--grove-wash);
+    background-repeat: no-repeat;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.2s ease;
+  }
+}
+
+.font-serif-book {
+  font-family: 'Literata', Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 102, 92, 0.26);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 102, 92, 0.45);
+}
+
+/* App Surface Tokens */
+.lib-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+  contain: layout style;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.lib-input {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+.lib-input:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.lib-btn-subtle {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.lib-btn-subtle:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.lib-btn-subtle:active {
+  transform: scale(0.97);
+}
+
+/* Refined Book Cover with Authentic Spine Crease & Page Edge */
+.book-cover-3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px 8px 8px 3px;
+  border-right: 3px solid rgba(244, 238, 226, 0.85);
+  box-shadow: 0 8px 18px -4px rgba(20, 16, 12, 0.26), 0 2px 4px rgba(20, 16, 12, 0.12), inset 8px 0 12px rgba(0, 0, 0, 0.22);
+}
+.book-cover-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0px, rgba(0, 0, 0, 0.24) 7px, rgba(255, 255, 255, 0.12) 9px, transparent 14px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%, rgba(0, 0, 0, 0.16) 100%);
+  z-index: 2;
+}
+.book-cover-3d::after {
+  content: '';
+  position: absolute;
+  inset: 6px 6px 6px 12px;
+  border: 1px solid rgba(255, 250, 240, 0.18);
+  border-radius: 2px 4px 4px 2px;
+  pointer-events: none;
+  z-index: 2;
+}
+.book-cover-3d.has-cover-img::after {
+  display: none;
+}
+
+/* Subtle ambient atmospheric washes for the weather card */
+.weather-wash-clear-day {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(251, 191, 36, 0.14) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 80%),
+    var(--surface);
+}
+html[data-theme="dark"] .weather-wash-clear-day {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(251, 191, 36, 0.12) 0%, rgba(56, 189, 248, 0.05) 45%, transparent 80%),
+    var(--surface);
+}
+.weather-wash-clear-night {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(99, 102, 241, 0.14) 0%, rgba(15, 23, 42, 0.04) 55%, transparent 85%),
+    var(--surface);
+}
+.weather-wash-cloudy {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(148, 163, 184, 0.16) 0%, transparent 72%),
+    var(--surface);
+}
+.weather-wash-rain {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(59, 130, 246, 0.15) 0%, rgba(14, 165, 233, 0.06) 50%, transparent 80%),
+    var(--surface);
+}
+.weather-wash-snow {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(125, 211, 252, 0.18) 0%, rgba(226, 232, 240, 0.08) 55%, transparent 85%),
+    var(--surface);
+}
+.weather-wash-storm {
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(107, 114, 128, 0.22) 0%, rgba(99, 102, 241, 0.08) 50%, transparent 80%),
+    var(--surface);
+}
+
+/* City Card Ambient Gradients inside City Manager */
+.city-tile-clear-day {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.55) 0%, rgba(224, 242, 254, 0.45) 100%);
+}
+html[data-theme="dark"] .city-tile-clear-day {
+  background: linear-gradient(135deg, rgba(180, 120, 20, 0.22) 0%, rgba(14, 70, 115, 0.22) 100%);
+}
+.city-tile-clear-night {
+  background: linear-gradient(135deg, rgba(224, 231, 255, 0.5) 0%, rgba(241, 245, 249, 0.7) 100%);
+}
+html[data-theme="dark"] .city-tile-clear-night {
+  background: linear-gradient(135deg, rgba(49, 46, 129, 0.3) 0%, rgba(15, 23, 42, 0.45) 100%);
+}
+.city-tile-cloudy {
+  background: linear-gradient(135deg, rgba(226, 232, 240, 0.55) 0%, rgba(241, 245, 249, 0.65) 100%);
+}
+html[data-theme="dark"] .city-tile-cloudy {
+  background: linear-gradient(135deg, rgba(51, 65, 85, 0.42) 0%, rgba(30, 41, 59, 0.38) 100%);
+}
+.city-tile-rain {
+  background: linear-gradient(135deg, rgba(219, 234, 254, 0.6) 0%, rgba(224, 242, 254, 0.5) 100%);
+}
+html[data-theme="dark"] .city-tile-rain {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.28) 0%, rgba(12, 74, 110, 0.25) 100%);
+}
+.city-tile-snow {
+  background: linear-gradient(135deg, rgba(224, 242, 254, 0.68) 0%, rgba(241, 245, 249, 0.7) 100%);
+}
+html[data-theme="dark"] .city-tile-snow {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(71, 85, 105, 0.25) 100%);
+}
+.city-tile-storm {
+  background: linear-gradient(135deg, rgba(226, 232, 240, 0.75) 0%, rgba(224, 231, 255, 0.55) 100%);
+}
+html[data-theme="dark"] .city-tile-storm {
+  background: linear-gradient(135deg, rgba(55, 65, 81, 0.45) 0%, rgba(67, 56, 202, 0.2) 100%);
+}
+
+/* PDF textLayer */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.textLayer > span {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer ::selection {
+  background: rgba(0, 122, 255, 0.35);
+  color: transparent;
+}
+.textLayer mark.ab-pdf-hit {
+  background: rgba(250, 204, 21, 0.62);
+  color: transparent;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(202, 138, 4, 0.45);
+}
+
+mark.ab-hit {
+  background: #fde047;
+  color: #111827;
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+
+/* Page, Modal, Popover & Drawer Animations (transform/opacity only for smooth 60fps & low battery) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes readerPageIn {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 0.2s ease-out both;
+}
+
+.animate-modal-panel {
+  animation: modalPanelIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-popover {
+  animation: popoverIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-left-in {
+  animation: drawerSlideInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-reader-page {
+  animation: readerPageIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.smooth-lift {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.smooth-lift:hover {
+  transform: translateY(-4px);
+}
+.smooth-lift:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.smooth-press {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+.smooth-press:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Smooth tactile spring animation when clicking icons & icon buttons (transform only, zero idle CPU) */
+@keyframes iconTapBounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.82) rotate(-6deg);
+  }
+  68% {
+    transform: scale(1.12) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes iconSpinPop {
+  0% {
+    transform: scale(0.85) rotate(-90deg);
+  }
+  65% {
+    transform: scale(1.08) rotate(12deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+button:not(:disabled) > svg:not(.animate-spin),
+a > svg:not(.animate-spin) {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+}
+
+button:active:not(:disabled) > svg:not(.animate-spin),
+a:active > svg:not(.animate-spin) {
+  transform: scale(0.84);
+}
+
+button:hover:not(:disabled) > svg:not(.animate-spin):not(.fill-current) {
+  transform: scale(1.06);
+}
+
+.icon-tap-anim {
+  animation: iconTapBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.icon-spin-pop {
+  animation: iconSpinPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gentle hover-only sway on the Arbor olive branch emblem (zero idle CPU) */
+@keyframes oliveBranchSway {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-7deg) scale(1.04);
+  }
+  65% {
+    transform: rotate(4deg) scale(1.02);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.olive-brand-mark {
+  transform-origin: 20% 85%;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .olive-brand-mark,
+.olive-brand-trigger:hover .olive-brand-mark,
+.olive-brand-trigger:focus-visible .olive-brand-mark {
+  animation: oliveBranchSway 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.olive-brand-trigger:active .olive-brand-mark {
+  transform: scale(0.92) rotate(-5deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Fullscreen reader body class */
+body.reader-fullscreen-active {
+  overflow: hidden !important;
+}
+body.reader-fullscreen-active .app-topbar {
+  display: none !important;
+}

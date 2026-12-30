@@ -7,7 +7,6 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
-    base: '/arbor-reader/',
     plugins: [
       react(),
       tailwindcss(),
