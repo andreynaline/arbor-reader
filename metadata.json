@@ -1,0 +1,8 @@
+{
+  "name": "Remix Моя Библиотека",
+  "description": "Личная библиотека и читалка с трекером чтения, таймером, заметками, погодой, качеством воздуха и списком городов.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

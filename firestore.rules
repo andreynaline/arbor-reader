@@ -1,0 +1,281 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && isValidId(userId)
+        && request.auth.uid == userId;
+    }
+
+    function isValidStringList(val, minLen, maxLen) {
+      return val is list
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.activeCategory is string
+        && data.activeCategory.size() >= 1
+        && data.activeCategory.size() <= 100
+        && isValidStringList(data.categories, 1, 30)
+        && isValidStringList(data.inProgressIds, 0, 100)
+        && isValidStringList(data.dismissedRecs, 0, 200)
+        && (data.dailyGoalMin is int || data.dailyGoalMin is float)
+        && data.dailyGoalMin >= 5
+        && data.dailyGoalMin <= 720
+        && data.theme is string
+        && data.theme in ['light', 'dark']
+        && data.activeCityId is string
+        && isValidId(data.activeCityId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBook(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.author is string
+        && data.author.size() >= 1
+        && data.author.size() <= 160
+        && data.genre is string
+        && data.genre.size() >= 1
+        && data.genre.size() <= 100
+        && (data.rating is int || data.rating is float)
+        && data.rating >= 0
+        && data.rating <= 5
+        && (data.progress is int || data.progress is float)
+        && data.progress >= 0
+        && data.progress <= 100
+        && data.desc is string
+        && data.desc.size() <= 1500
+        && data.gradient is string
+        && data.gradient.size() >= 1
+        && data.gradient.size() <= 300
+        && (!('totalPages' in data) || ((data.totalPages is int || data.totalPages is float) && data.totalPages >= 1 && data.totalPages <= 50000))
+        && (!('finishedAt' in data) || (data.finishedAt is string && data.finishedAt.size() <= 64))
+        && (!('deleted' in data) || data.deleted is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWishlist(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 240
+        && data.done is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIdea(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 2000
+        && (!('bookId' in data) || (data.bookId is string && isValidId(data.bookId)))
+        && (!('bookTitle' in data) || (data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 200))
+        && (!('page' in data) || ((data.page is int || data.page is float) && data.page >= 1 && data.page <= 50000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReadingLog(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && (data.seconds is int || data.seconds is float)
+        && data.seconds >= 0
+        && data.seconds <= 86400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCity(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && (!('country' in data) || (data.country is string && data.country.size() <= 100))
+        && (!('admin1' in data) || (data.admin1 is string && data.admin1.size() <= 120))
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (data.lat is int || data.lat is float)
+        && data.lat >= -90
+        && data.lat <= 90
+        && (data.lon is int || data.lon is float)
+        && data.lon >= -180
+        && data.lon <= 180
+        && data.tz is string
+        && data.tz.size() >= 1
+        && data.tz.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. User preferences (single doc: settingId == 'preferences')
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isVerifiedOwner(userId) && settingId == 'preferences';
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && settingId == 'preferences'
+        && isValidPreferences(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'activeCategory', 'categories', 'inProgressIds', 'dismissedRecs', 'dailyGoalMin', 'theme', 'activeCityId', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'activeCategory', 'categories', 'inProgressIds', 'dismissedRecs', 'dailyGoalMin', 'theme', 'activeCityId', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && settingId == 'preferences'
+        && isValidPreferences(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeCategory', 'categories', 'inProgressIds', 'dismissedRecs', 'dailyGoalMin', 'theme', 'activeCityId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Books metadata & reading progress
+    match /users/{userId}/books/{bookId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(bookId);
+      allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(bookId)
+        && isValidBook(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'title', 'author', 'genre', 'rating', 'progress', 'desc', 'gradient', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'title', 'author', 'genre', 'rating', 'progress', 'desc', 'gradient', 'totalPages', 'finishedAt', 'deleted', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(bookId)
+        && isValidBook(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'author', 'genre', 'rating', 'progress', 'desc', 'gradient', 'totalPages', 'finishedAt', 'deleted', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(bookId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 3. Wishlist items
+    match /users/{userId}/wishlist/{itemId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(itemId);
+      allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(itemId)
+        && isValidWishlist(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'text', 'done', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'text', 'done', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(itemId)
+        && isValidWishlist(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'done', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(itemId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Ideas & Quotes
+    match /users/{userId}/ideas/{ideaId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(ideaId);
+      allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(ideaId)
+        && isValidIdea(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'text', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'text', 'bookId', 'bookTitle', 'page', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(ideaId)
+        && isValidIdea(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'bookId', 'bookTitle', 'page', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(ideaId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Daily reading logs
+    match /users/{userId}/readingLogs/{dateKey} {
+      allow get: if isVerifiedOwner(userId) && isValidDateKey(dateKey);
+      allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidDateKey(dateKey)
+        && isValidReadingLog(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'seconds', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'seconds', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidDateKey(dateKey)
+        && isValidReadingLog(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['seconds', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 6. Saved weather cities
+    match /users/{userId}/cities/{cityId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(cityId);
+      allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(cityId)
+        && isValidCity(incoming(), userId)
+        && incoming().keys().hasAll(['ownerId', 'name', 'lat', 'lon', 'tz', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'name', 'country', 'admin1', 'isCustom', 'lat', 'lon', 'tz', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(cityId)
+        && isValidCity(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'country', 'admin1', 'isCustom', 'lat', 'lon', 'tz', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(cityId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

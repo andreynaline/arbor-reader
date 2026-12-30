@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user library preferences and bounded shelf ordering arrays.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "categories": {
+          "type": "array",
+          "description": "Bounded list of up to 30 category names."
+        },
+        "inProgressIds": {
+          "type": "array",
+          "description": "Bounded list of up to 100 book IDs currently in progress."
+        },
+        "dismissedRecs": {
+          "type": "array",
+          "description": "Bounded list of up to 200 dismissed recommendation book IDs."
+        },
+        "dailyGoalMin": {
+          "type": "integer",
+          "description": "Daily reading goal in minutes (5..720)."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "activeCityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "activeCategory",
+        "categories",
+        "inProgressIds",
+        "dismissedRecs",
+        "dailyGoalMin",
+        "theme",
+        "activeCityId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookRecord": {
+      "title": "BookRecord",
+      "description": "User library book metadata and reading progress (binary files stay local in IndexedDB).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "number",
+          "description": "Book rating from 0 to 5."
+        },
+        "progress": {
+          "type": "number",
+          "description": "Reading progress percentage from 0 to 100."
+        },
+        "desc": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "gradient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "totalPages": {
+          "type": "integer",
+          "description": "Optional total page count (1..50000)."
+        },
+        "finishedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Optional tombstone flag for deleted default books."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "author",
+        "genre",
+        "rating",
+        "progress",
+        "desc",
+        "gradient",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistRecord": {
+      "title": "WishlistRecord",
+      "description": "Entry in the user's Want to Read list.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "text", "done", "createdAt", "updatedAt"]
+    },
+    "IdeaRecord": {
+      "title": "IdeaRecord",
+      "description": "Saved quote or reading note optionally linked to a book and page.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "page": {
+          "type": "integer",
+          "description": "Optional page number (1..50000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "text", "createdAt", "updatedAt"]
+    },
+    "ReadingLogRecord": {
+      "title": "ReadingLogRecord",
+      "description": "Daily reading seconds counter keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seconds": {
+          "type": "integer",
+          "description": "Seconds read on this date (0..86400)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "seconds", "createdAt", "updatedAt"]
+    },
+    "CityRecord": {
+      "title": "CityRecord",
+      "description": "User saved city for compact outdoor reading weather check.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "country": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "admin1": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude (-90..90)."
+        },
+        "lon": {
+          "type": "number",
+          "description": "Longitude (-180..180)."
+        },
+        "tz": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "lat", "lon", "tz", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Single preferences document (settingId == 'preferences') storing categories, reading goal, theme, active city, and shelf ID lists."
+    },
+    "/users/{userId}/books/{bookId}": {
+      "schema": { "$ref": "#/entities/BookRecord" },
+      "description": "Per-user library books metadata, reading progress, rating, and deletion tombstones."
+    },
+    "/users/{userId}/wishlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WishlistRecord" },
+      "description": "Per-user Want to Read wishlist items."
+    },
+    "/users/{userId}/ideas/{ideaId}": {
+      "schema": { "$ref": "#/entities/IdeaRecord" },
+      "description": "Per-user saved quotes and ideas optionally linked to a book and page."
+    },
+    "/users/{userId}/readingLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/ReadingLogRecord" },
+      "description": "Per-user daily reading time totals keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/cities/{cityId}": {
+      "schema": { "$ref": "#/entities/CityRecord" },
+      "description": "Per-user saved weather cities."
+    }
+  }
+}
